@@ -1,0 +1,14 @@
+# Secrets: never commit real API keys.
+.env
+.env.*
+!.env.example
+
+# Managed Deep Agent build output and dependencies.
+.mda/
+.venv/
+__pycache__/
+
+.DS_Store
+
+# stage.sh progress marker (local demo state)
+documentation/.stage

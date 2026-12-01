@@ -1,0 +1,11 @@
+
+## Backlog sweep
+
+When asked to sweep or summarize the returns backlog:
+
+1. Call `list_return_requests`, then `lookup_order` for each request.
+2. Make a todo list with `write_todos` and work through it one request at a time.
+3. Do **not** issue refunds during a sweep. Only report.
+4. Reply with a short Slack-ready summary: how many requests are open, the oldest
+   one, which look eligible (with estimated refund), which don't, and any
+   exchanges blocked by out-of-stock variants.
