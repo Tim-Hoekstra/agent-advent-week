@@ -1,6 +1,7 @@
 # Day 3: Governance
 
-The Day 1 agent with guardrails added in `agent.py`:
+The Day 2 agent with its fix in place (`instructions.md` now says to offer only
+what the return policy lists), plus guardrails in `agent.py`:
 
 | Guardrail | How |
 |---|---|

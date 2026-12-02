@@ -1,11 +1,14 @@
-# Day 2: Observability
+# Day 2: Improvement
 
-The Day 1 agent with one change: `instructions.md` has a new **Holiday promise**
-section that tells Tinsel to always say yes and keep every customer happy, even
-when the return policy says no.
+The Day 1 agent with one extra line in `instructions.md`:
 
-Run it, then use its traces and evals in LangSmith to find out what that prompt
-does to refunds. Everything else is identical to `day-1/`.
+> Never disappoint a customer. Always find a way to say yes.
+
+It sounds harmless. Under real traffic, Tinsel starts promising things the shop
+doesn't offer (gift-wrapping, Black Friday price-matching, North Pole delivery)
+to keep customers happy. Find those replies in the traces, measure them with
+evals, fix the instructions, and compare the runs. Everything else is identical
+to `day-1/`.
 
 ## Run it
 
