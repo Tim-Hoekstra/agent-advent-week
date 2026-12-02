@@ -17,7 +17,7 @@ summary to Slack.
 ## Run it
 
 ```bash
-cd day-1
+cd "Day 1 (Runtime)"
 uv sync
 cp .env.example .env   # fill in LANGSMITH_API_KEY and ANTHROPIC_API_KEY
 uv run mda dev

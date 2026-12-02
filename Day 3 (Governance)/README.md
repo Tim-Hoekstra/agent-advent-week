@@ -15,7 +15,7 @@ what the return policy lists), plus guardrails:
 ## Run it
 
 ```bash
-cd day-3
+cd "Day 3 (Governance)"
 uv sync
 cp .env.example .env   # fill in LANGSMITH_API_KEY and ANTHROPIC_API_KEY
 uv run mda dev
