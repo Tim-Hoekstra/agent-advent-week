@@ -6,9 +6,10 @@ wired in here.
 """
 
 from deepagents import FilesystemPermission
-from langchain.agents.middleware import PIIMiddleware
 from managed_deepagents import define_deep_agent
 
+from middleware.limits import limits
+from middleware.pii import pii
 from tools.store import check_inventory, issue_refund, list_return_requests, lookup_order
 
 REFUND_APPROVAL_THRESHOLD = 100.00
@@ -31,28 +32,14 @@ agent = define_deep_agent(
             "when": refund_needs_approval,
         },
     },
-    # 2. PII handling, applied to everything that goes in or out of the model.
-    middleware=[
-        PIIMiddleware(
-            "credit_card",
-            strategy="mask",
-            apply_to_input=True,
-            apply_to_output=True,
-            apply_to_tool_results=True,
-        ),
-        PIIMiddleware(
-            "email",
-            strategy="redact",
-            apply_to_input=True,
-            apply_to_output=True,
-            apply_to_tool_results=True,
-        ),
-    ],
+    # 2. PII masking (middleware/pii.py) and loop limits (middleware/limits.py).
+    middleware=[*pii, *limits],
     # 3. Filesystem permissions.
     permissions=[
         # Nobody talks the agent into rewriting the store's policies.
         FilesystemPermission(operations=["write"], paths=["/policies/**"], mode="deny"),
         # Shared memory is readable by every caller, so a human reviews each write.
-        FilesystemPermission(operations=["write"], paths=["/memories/**"], mode="interrupt"),
+        # Per-user memory (/memories/user/) stays private, so it isn't gated.
+        FilesystemPermission(operations=["write"], paths=["/memories/agent/**"], mode="interrupt"),
     ],
 )

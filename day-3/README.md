@@ -1,14 +1,16 @@
 # Day 3: Governance
 
 The Day 2 agent with its fix in place (`instructions.md` now says to offer only
-what the return policy lists), plus guardrails in `agent.py`:
+what the return policy lists), plus guardrails:
 
-| Guardrail | How |
-|---|---|
-| Human approval | Refunds over $100 pause for approve, edit, or reject |
-| PII | Card numbers masked, emails redacted, on input, output, and tool results |
-| Read-only policies | Writes to `/policies/**` are denied |
-| Reviewed memory | Writes to `/memories/**` pause for review |
+| Guardrail | Where | How |
+|---|---|---|
+| Human approval | `agent.py` | Refunds over $100 pause for approve, edit, or reject |
+| PII | `middleware/pii.py` | Card numbers masked, emails redacted, on input, output, and tool results |
+| Loop limits | `middleware/limits.py` | At most 25 model calls and 10 order lookups per run |
+| Read-only policies | `agent.py` | Writes to `/policies/**` are denied |
+| Reviewed memory | `agent.py` | Writes to shared memory (`/memories/agent/**`) pause for review |
+| Per-user memory | `memory.py` | Each caller gets a private `/memories/user/`; personal details stay out of shared memory |
 
 ## Run it
 

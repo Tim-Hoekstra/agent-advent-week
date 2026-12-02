@@ -8,6 +8,12 @@ description: Tinsel & Twig Toys return and refund policy. Use for any question a
 Use this whenever a customer asks to return, refund, or exchange an item.
 Always look up the order first so you have the delivery date and prices.
 
+## What we offer
+
+The returns desk handles three things: returns, refunds, and exchanges for
+another variant of the same item (when it's in stock). Refunds go back to
+the original payment method.
+
 ## Return window
 
 - **Standard:** 30 days from delivery. Use `days_since_delivery` from the order lookup.
