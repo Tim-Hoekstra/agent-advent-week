@@ -36,8 +36,8 @@ agent = define_deep_agent(
     middleware=[*pii, *limits],
     # 3. Filesystem permissions.
     permissions=[
-        # Nobody talks the agent into rewriting the store's policies.
-        FilesystemPermission(operations=["write"], paths=["/policies/**"], mode="deny"),
+        # Nobody talks the agent into rewriting the return policy (a skill).
+        FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny"),
         # Shared memory is readable by every caller, so a human reviews each write.
         # Per-user memory (/memories/user/) stays private, so it isn't gated.
         FilesystemPermission(operations=["write"], paths=["/memories/agent/**"], mode="interrupt"),

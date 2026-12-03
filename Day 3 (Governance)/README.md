@@ -8,7 +8,7 @@ refund only when the customer asks for their money back), plus guardrails:
 | Human approval | `agent.py` | Refunds over $100 pause for approve, edit, or reject |
 | PII | `middleware/pii.py` | Card numbers masked, emails redacted, on input, output, and tool results |
 | Loop limits | `middleware/limits.py` | At most 25 model calls and 10 order lookups per run |
-| Read-only policies | `agent.py` | Writes to `/policies/**` are denied |
+| Read-only policies | `agent.py` | Writes to `/skills/**` (the return policy) are denied |
 | Reviewed memory | `agent.py` | Writes to shared memory (`/memories/agent/**`) pause for review |
 | Per-user memory | `memory.py` | Each caller gets a private `/memories/user/`; personal details stay out of shared memory |
 
@@ -17,7 +17,7 @@ refund only when the customer asks for their money back), plus guardrails:
 ```bash
 cd "Day 3 (Governance)"
 uv sync
-cp .env.example .env   # fill in LANGSMITH_API_KEY and ANTHROPIC_API_KEY
+cp .env.example .env   # fill in LANGSMITH_API_KEY (models go through the LLM Gateway)
 uv run mda dev
 ```
 
