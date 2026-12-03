@@ -15,7 +15,7 @@ refund only when the customer asks for their money back), plus guardrails:
 ## Run it
 
 ```bash
-cd "Day 3 (Governance)"
+cd day-3-governance
 uv sync
 cp .env.example .env   # fill in LANGSMITH_API_KEY (models go through the LLM Gateway)
 uv run mda dev

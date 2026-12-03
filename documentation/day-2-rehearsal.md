@@ -6,9 +6,9 @@ A dry run of the Day 2 demo, start to finish. **Part A** is setup nobody sees.
 You need two terminals:
 
 - **Terminal 1** runs the agent.
-- **Terminal 2** runs the scripts, from `Day 2 (Improvement)/`.
+- **Terminal 2** runs the scripts, from `day-2-improvement/`.
 
-Both `Day 1 (Runtime)/.env` and `Day 2 (Improvement)/.env` need your keys (copy `.env.example`).
+Both `day-1-runtime/.env` and `day-2-improvement/.env` need your keys (copy `.env.example`).
 
 > **Do this first, in both terminals.** `uv run --env-file .env` won't override
 > variables your shell already exports. If your shell profile sets
@@ -33,7 +33,7 @@ only holds data: the traces, the dataset, and the evaluators.
    a key. Copy it.
 3. **Find the workspace ID.** It's in **Settings** for the workspace, or in the
    browser URL after `/o/`.
-4. **Point both `.env` files at it.** In `Day 1 (Runtime)/.env` and `Day 2 (Improvement)/.env`, set:
+4. **Point both `.env` files at it.** In `day-1-runtime/.env` and `day-2-improvement/.env`, set:
    ```
    LANGSMITH_API_KEY=<the new key>
    LANGSMITH_WORKSPACE_ID=<the new workspace ID>
@@ -61,7 +61,7 @@ present.
    first. Otherwise the new traces pile on top of the old ones.
 2. Terminal 2:
    ```bash
-   cd "Day 2 (Improvement)"
+   cd day-2-improvement
    uv run --env-file .env python evals/upload_traces.py
    ```
 3. Expect `Verified 2345/2345 runs landed` (about 30 seconds).
@@ -164,7 +164,7 @@ appears as its own score column, next to the run count.
 Terminal 1:
 
 ```bash
-cd "Day 1 (Runtime)"
+cd day-1-runtime
 uv run mda dev
 ```
 
@@ -176,7 +176,7 @@ running the agent: start it again.
 
 - **Browser:** the `tinsel-production` project, and the `tinsel: refunds`
   dataset in a second tab.
-- **Editor:** `Day 1 (Runtime)/instructions.md`.
+- **Editor:** `day-1-runtime/instructions.md`.
 
 ---
 
@@ -249,7 +249,7 @@ running the agent: start it again.
 
 ### B6. The fix
 
-- **Screen:** editor, `Day 1 (Runtime)/instructions.md`.
+- **Screen:** editor, `day-1-runtime/instructions.md`.
 - **Do:** replace this line:
   ```
   - Customers hate back-and-forth. The moment an order qualifies for a refund,
@@ -316,7 +316,7 @@ running the agent: start it again.
 ## After the rehearsal
 
 - **Undo the fix:** put the original "Customers hate back-and-forth…" line from
-  B6 back into `Day 1 (Runtime)/instructions.md`. Don't use `git checkout` to undo it:
+  B6 back into `day-1-runtime/instructions.md`. Don't use `git checkout` to undo it:
   the file has other changes that aren't committed yet.
 - **Stop the agent:** Ctrl-C in Terminal 1.
 - **Write down anything that didn't match.** In particular, note where the

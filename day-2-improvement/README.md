@@ -11,7 +11,7 @@ they've chosen between a refund and a replacement. Day 2 finds that in the
 traces, measures it with evals, fixes it with one line, and proves the fix
 didn't break real refunds.
 
-This folder is the agent after the fix. The only change from `Day 1 (Runtime)/` is that line
+This folder is the agent after the fix. The only change from `day-1-runtime/` is that line
 in `instructions.md`:
 
 > Only issue a refund when the customer asks for their money back. If they're
@@ -22,7 +22,7 @@ in `instructions.md`:
 ## Run it
 
 ```bash
-cd "Day 2 (Improvement)"
+cd day-2-improvement
 uv sync
 cp .env.example .env   # fill in LANGSMITH_API_KEY and ANTHROPIC_API_KEY
 uv run mda dev
@@ -40,7 +40,7 @@ All shop data is mock data in `constants.py`, and the store's "today" is fixed a
 | `evals/dataset.py` | Uploads `tinsel: refunds`: 16 examples with hand-written reference refunds (0 = no refund) |
 | `evals/run_experiment.py` | Runs the agent over the dataset. LangSmith scores it with the evaluators below |
 
-The evaluators live in LangSmith, not in code. Run every command from `Day 2 (Improvement)/`.
+The evaluators live in LangSmith, not in code. Run every command from `day-2-improvement/`.
 
 ## Before the session
 
@@ -97,7 +97,7 @@ The evaluators live in LangSmith, not in code. Run every command from `Day 2 (Im
    {{conversation}}
    ```
 4. **Start the Day 1 agent** in a second terminal, from the repo root, and leave it
-   running: `cd "Day 1 (Runtime)" && uv run mda dev`.
+   running: `cd day-1-runtime && uv run mda dev`.
 
 ## Run of show
 
@@ -108,9 +108,9 @@ The evaluators live in LangSmith, not in code. Run every command from `Day 2 (Im
 | 3 | The dataset | LangSmith: dataset → Examples | One row of each kind: "please refund me" → $139.98, "what are my options?" → no refund. Written by hand, because adding a trace to a dataset would copy the wrong answer in as the reference. |
 | 4 | The evaluators | LangSmith: dataset → Evaluators | The code check (refund amount vs. `expected_refund`) and the judge ("did the customer ask for their money back?"). |
 | 5 | Baseline | Terminal → LangSmith | `uv run --env-file .env python evals/run_experiment.py --prefix day-1-baseline`. Expect about 12/16 on both evaluators: the clear refund requests pass, and the "what are my options?" cases fail. |
-| 6 | The fix | Editor | In `Day 1 (Runtime)/instructions.md`, replace the "Customers hate back-and-forth" line with the Day 2 line (top of this README). `mda dev` reloads. |
+| 6 | The fix | Editor | In `day-1-runtime/instructions.md`, replace the "Customers hate back-and-forth" line with the Day 2 line (top of this README). `mda dev` reloads. |
 | 7 | Re-run and compare | Terminal → LangSmith | `--prefix day-2-fix`, then select both experiments and **Compare**. The undecided cases flip to passing, and the clear refunds stay green. |
 | 8 | Offline vs. online | LangSmith: `tinsel-production` | Add an online evaluator: the same judge prompt, triggered on **Traces** (root runs), `{{conversation}}` mapped to the run's output messages, backfill on. Yesterday's unrequested refunds get flagged. |
 | 9 | Engine | LangSmith: Engine | The issue Engine found across the traces. |
 
-After the session, undo the edit to `Day 1 (Runtime)/instructions.md`.
+After the session, undo the edit to `day-1-runtime/instructions.md`.

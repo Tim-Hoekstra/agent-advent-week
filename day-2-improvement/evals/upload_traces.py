@@ -4,7 +4,7 @@ traces.json holds real conversations with the Day 1 agent. This script gives
 every run a new ID and spreads the conversations over the last ~23 hours, so
 they look like recent production traffic. Then it checks that every run landed.
 
-Run it from Day 2 (Improvement)/ shortly before the session (traces can't be dated more than
+Run it from day-2-improvement/ shortly before the session (traces can't be dated more than
 24 hours back, so don't upload the day before):
 
     uv run --env-file .env python evals/upload_traces.py

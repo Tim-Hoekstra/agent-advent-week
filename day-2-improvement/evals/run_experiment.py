@@ -7,10 +7,10 @@ The experiment talks to whichever agent is running at AGENT_URL (default: a loca
 `mda dev`). Run the baseline against the Day 1 agent, then again after the fix,
 and compare the two experiments in LangSmith.
 
-    # Terminal 1: cd "Day 1 (Runtime)" && uv run mda dev
+    # Terminal 1: cd day-1-runtime && uv run mda dev
     uv run --env-file .env python evals/run_experiment.py --prefix day-1-baseline
 
-    # Apply the fix to Day 1 (Runtime)/instructions.md (mda dev reloads), then:
+    # Apply the fix to day-1-runtime/instructions.md (mda dev reloads), then:
     uv run --env-file .env python evals/run_experiment.py --prefix day-2-fix
 """
 
