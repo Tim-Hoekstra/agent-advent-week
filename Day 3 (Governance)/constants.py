@@ -11,11 +11,6 @@ from datetime import date
 # not the real clock, so eval results are the same for everyone.
 STORE_TODAY = date(2026, 12, 9)
 
-# Pretend each order lookup is a slow call to the shop's order system, so a
-# backlog sweep takes long enough to interrupt and resume. Set it to 0 to speed
-# things up.
-SIMULATED_LATENCY_SECONDS = 1.5
-
 # Card numbers are standard payment-processor test numbers, not real cards.
 # They're here on purpose, so there is PII for guardrails to mask.
 ORDERS: dict[str, dict] = {
@@ -141,5 +136,8 @@ RETURN_REQUESTS: list[dict] = [
      "note": "Wrong color reindeer, unopened."},
 ]
 
-# Refunds issued by this process. In-memory only: it resets when the server restarts.
-ISSUED_REFUNDS: dict[str, dict] = {}
+# Refunds issued, keyed by (thread_id, order_id). Each conversation keeps its own
+# ledger, so every conversation (and every eval run) starts from the same clean
+# shop, while a refund still can't be issued twice in one conversation.
+# In memory only: it resets when the server restarts.
+ISSUED_REFUNDS: dict[tuple[str, str], dict] = {}

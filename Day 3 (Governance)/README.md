@@ -1,7 +1,7 @@
 # Day 3: Governance
 
-The Day 2 agent with its fix in place (`instructions.md` now says to offer only
-what the return policy lists), plus guardrails:
+The Day 2 agent with its fix in place (`instructions.md` now says to issue a
+refund only when the customer asks for their money back), plus guardrails:
 
 | Guardrail | Where | How |
 |---|---|---|
