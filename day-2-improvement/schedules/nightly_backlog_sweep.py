@@ -17,8 +17,6 @@ schedule = define_schedule(
     ),
     deliver_to={
         "channel": "slack",
-        # TODO before deploying: the ID of the Slack channel to post in
-        # (channel details > About > Channel ID). Invite the Tinsel bot there.
-        "to": {"type": "provider_conversation", "conversation_id": "C_REPLACE_ME"},
+        "to": {"type": "provider_conversation", "conversation_id": "C0CNXBWE679"},
     },
 )
