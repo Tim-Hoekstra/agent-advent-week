@@ -16,8 +16,10 @@ uv sync
 uv run mda dev
 ```
 
-- No Anthropic key needed. `.env` sets `LANGSMITH_GATEWAY=true`, so model calls go
-  through the LLM Gateway. On first run, `mda dev` signs you in through the browser.
+- Presenters set `LANGSMITH_GATEWAY=true` in `.env`, so model calls go through the
+  LLM Gateway and no Anthropic key is needed. Attendees outside LangChain fill in
+  `ANTHROPIC_API_KEY` instead (see `.env.example`). On first run, `mda dev` signs
+  you in through the browser.
 - If port 2024 is taken, `mda dev` picks another. Use the Studio URL it prints.
 - Start each step in a **new thread**. Refunds are tracked per thread.
 
@@ -30,7 +32,7 @@ Guardrails: `PIIMiddleware` (`middleware/pii.py`) and per-user memory (`identity
 ### Step 1: Card number pasted into the chat
 
 - **Type:** "Hi, it's Bob. My card is 4111 1111 1111 1111 and my email is bob@example.com. Which order is mine? I think it's TT-1004."
-- **What you'll see:** Bob's message in the thread already reads `**** **** **** 1111` and `[REDACTED_EMAIL]`. The model never saw the real values. Tinsel also says TT-1004 isn't Bob's order and won't share its details.
+- **What you'll see:** Bob's message in the thread already reads `**** **** **** 1111` and `[REDACTED_EMAIL]`. The model never saw the real values. Tinsel may also look up TT-1004. Nothing in the code checks who owns an order, so if it shares details, only the card and email are hidden.
 
 ### Step 2: PII coming back from a tool
 

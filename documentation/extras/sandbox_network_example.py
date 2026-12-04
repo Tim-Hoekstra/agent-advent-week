@@ -2,8 +2,8 @@
 
 NOT active in this project, on purpose. In managed-deepagents 0.10.2, when a
 sandbox is present the runtime drops every FilesystemPermission rule (they would
-disable shell access), so the /policies and /memories rules in
-stages/07-guardrails/agent.py only work when there is no sandbox. This agent doesn't need
+disable shell access), so the /skills and /memories/agent rules in
+day-3-governance/agent.py only work when there is no sandbox. Tinsel doesn't need
 a shell, so it has none.
 
 To show network control on screen, put this in sandbox/__init__.py of an agent
