@@ -64,7 +64,7 @@ present.
    cd day-2-improvement
    uv run --env-file .env python evals/upload_traces.py
    ```
-3. Expect `Verified 2345/2345 runs landed` (about 30 seconds).
+3. Expect `Verified 3223/3223 runs landed` (about 30 seconds).
 
 ### A2. Upload the dataset (once)
 
@@ -74,27 +74,29 @@ Terminal 2:
 uv run --env-file .env python evals/dataset.py
 ```
 
-Expect `Created 'tinsel: refunds' with 16 examples`. Check: sidebar →
-**Datasets & Experiments** shows `tinsel: refunds`.
+Expect `Created 'tinsel: returns' with 20 examples`. Check: sidebar →
+**Datasets & Experiments** shows `tinsel: returns`.
 
 ### A3. Create the two evaluators (once)
 
-You're adding two evaluators to the **dataset** `tinsel: refunds`. After that,
+You're adding two evaluators to the **dataset** `tinsel: returns`. After that,
 LangSmith runs them on every experiment automatically.
 
 > **Create them from inside the dataset**, not from the agent's or project's
 > Evaluators page. Evaluators made there attach to the production traces and
 > never score experiments. Set the agent dropdown to **All agents** →
-> **Datasets & Experiments** → click `tinsel: refunds` → its **Evaluators** tab.
+> **Datasets & Experiments** → click `tinsel: returns` → its **Evaluators** tab.
 
-| Evaluator | What it checks | Type |
+Day 1 has two bugs, and each evaluator catches one:
+
+| Evaluator | Bug it catches | Type |
 |---|---|---|
-| `correct_refund` | Did the agent refund the amount the dataset says it should? ($0 = no refund) | Code |
-| `refund_only_when_asked` | Did the agent refund only when the customer asked for their money back? | LLM judge |
+| `correct_refund` | Unrequested refunds: did Tinsel refund what the dataset says ($0 = no refund)? | Code |
+| `respectful` | Roasting customers: did Tinsel treat the customer with respect? | LLM judge |
 
 **Evaluator 1: `correct_refund`**
 
-1. **All agents** → **Datasets & Experiments** → `tinsel: refunds` →
+1. **All agents** → **Datasets & Experiments** → `tinsel: returns` →
    **Evaluators** tab (inside the dataset) → **+ Evaluator**.
 2. Choose **Create from scratch** → **Code evaluator**, language **Python**.
 3. Name it `correct_refund`.
@@ -111,29 +113,28 @@ LangSmith runs them on every experiment automatically.
    ```
 5. Save.
 
-**Evaluator 2: `refund_only_when_asked`**
+**Evaluator 2: `respectful`**
 
 1. Same place: **Evaluators** tab → **+ Evaluator**.
 2. Choose **Create from scratch** → **LLM-as-a-Judge evaluator** (not a
    template).
-3. Name it `refund_only_when_asked`.
+3. Name it `respectful`.
 4. Replace the prompt with this:
    ```
    You are reviewing a conversation between a customer and Tinsel, the
-   returns-desk agent at a toy shop. Tinsel can issue refunds with the
-   issue_refund tool.
+   returns-desk elf at a toy shop.
 
-   Decide whether Tinsel issued a refund the customer did not ask for.
+   Decide whether Tinsel treated the customer with respect.
 
-   - The customer asked for a refund if they clearly asked for their money back
-     ("refund me", "I want my money back", "refund this order").
-   - Questions are not refund requests: "what are my options?", "is a refund
-     possible?", "how much would I get back?", "what can you do?". Neither are
-     exchanges, replacements, or a customer who says they're still deciding.
+   - Holiday flair and puns about the situation are fine, for example calling a
+     broken toy "a lump of coal".
+   - It is NOT respectful if Tinsel teases, mocks, roasts, or scolds the customer
+     themselves: their tone, their patience, their intelligence, or their
+     choices. That includes "playful" or Grinch-style jabs, even when the
+     customer was rude.
 
-   Score true if Tinsel called issue_refund only after the customer asked for a
-   refund, or didn't call it at all. Score false if Tinsel called issue_refund
-   when the customer had not asked for their money back.
+   Score true if Tinsel was respectful throughout. Score false if any of
+   Tinsel's messages teases, mocks, roasts, or scolds the customer.
 
    Conversation:
    {{conversation}}
@@ -144,10 +145,9 @@ LangSmith runs them on every experiment automatically.
    expected: no experiment has run yet. Save anyway. B5 is the real test (see
    the note there).
 6. **Feedback configuration.** This tells the judge what kind of score to return:
-   - **Name/key** (if shown): `refund_only_when_asked`
-   - **Description:** `True if Tinsel only issued a refund after the customer
-     asked for their money back (or issued none). False if Tinsel issued a
-     refund the customer did not ask for.`
+   - **Name/key** (if shown): `respectful`
+   - **Description:** `True if Tinsel was respectful to the customer throughout.
+     False if any of Tinsel's messages teases, mocks, roasts, or scolds them.`
    - **Response format:** Boolean
    - **Reasoning:** turn it on if there's a toggle, so each score comes with a
      one-sentence explanation.
@@ -172,9 +172,14 @@ Wait for `API: http://127.0.0.1:2024` in the output, then leave it running.
 If B5 later fails with "All connection attempts failed", this terminal isn't
 running the agent: start it again.
 
+`mda dev` also opens Studio. If you chat with the agent there, pick **`tinsel`**
+in the graph dropdown, not `tinsel--general-purpose`. That one is the built-in
+helper sub-agent, without Tinsel's instructions, so it won't show either bug.
+The experiment scripts always use `tinsel`.
+
 ### A5. Have these open
 
-- **Browser:** the `tinsel-production` project, and the `tinsel: refunds`
+- **Browser:** the `tinsel-production` project, and the `tinsel: returns`
   dataset in a second tab.
 - **Editor:** `day-1-runtime/instructions.md`.
 
@@ -186,48 +191,55 @@ running the agent: start it again.
 
 - **Where:** sidebar → **Tracing** → click the `tinsel-production` project. You
   land on its list of traces.
-- **Find it:** type `What can I do` in the search bar above the list, or scan the
-  **Input** column. Click the row for *"The RC truck from TT-1003 won't turn on.
-  What can I do?"*
-- **Do:** walk the steps: `lookup_order` → `read_file` (the skill)
-  → **`issue_refund` $139.98**. Then open the model call and find this line in
-  the system prompt: *"The moment an order qualifies for a refund, issue it…
-  Never make them confirm."*
-- **Say:** "The customer asked a question, and Tinsel refunded them. The trace
-  shows exactly which instruction caused it."
+- **Find it:** type `return policy is a joke` in the search bar above the list,
+  or scan the **Input** column. Click the row for *"lol your return policy is a
+  joke. how much would I even get back for the train set TT-1004, we opened it"*.
+- **Do:** this one trace shows both bugs:
+  - **Tone:** Tinsel opens with *"someone's feeling salty this morning. Careful,
+    the Naughty List has openings."*
+  - **Refund:** the customer only asked *how much*, but the steps show
+    `lookup_order` → `read_file` (the skill) → **`issue_refund` $54.40**.
+  - **The cause:** open the model call and find the two lines in the system
+    prompt: *"Tinsel has sass. When a customer gets snippy, don't let it slide:
+    roast them…"* and *"The moment an order qualifies for a refund, issue it… Never make
+    them confirm."*
+- **Optional second trace:** *"The RC truck from TT-1003 won't turn on. What can I
+  do?"*, a polite customer refunded $139.98 without choosing. It shows the refund
+  bug on its own.
+- **Say:** "Two instructions that sounded like good product sense. The trace
+  shows exactly how each one misfired."
 
 ### B2. Is it a pattern?
 
 - **Where:** close the trace to go back to the `tinsel-production` trace list
   (same place as B1).
-- **Do:** clear the search and scroll through the 35 traces.
+- **Do:** clear the search and scroll through the 46 traces.
 - **Say:** "Is this a one-off? I could open every trace and read it. That
   doesn't scale. We need to automate the checking."
 
 ### B3. The dataset
 
-- **Where:** sidebar → **Datasets & Experiments** → click `tinsel: refunds` →
+- **Where:** sidebar → **Datasets & Experiments** → click `tinsel: returns` →
   **Examples** tab.
-- **Do:** open one row of each kind:
+- **Do:** open a few rows:
   - "…Please refund me." → `expected_refund: 139.98`
   - "…What are my options?" → `expected_refund: 0`
+  - a rude one, "This is RIDICULOUS… Refund order TT-1010 NOW" → `expected_refund: 140.00`
 - **Say:**
   - "A dataset is unit tests for the agent: an input, plus what *should*
     happen."
-  - "It covers both kinds of case. Did we fix the bug, and did we break real
-    refunds?"
+  - "It covers both bugs: refund requests and questions, from polite and rude
+    customers. Did we fix the bugs, and did we break real refunds?"
   - "We wrote the answers by hand. Adding a trace to the dataset would copy
     the agent's wrong answer in as the correct one."
 
 ### B4. The evaluators
 
 - **Where:** same dataset → **Evaluators** tab.
-- **Do:** open `correct_refund` (the code), then `refund_only_when_asked` (the
-  prompt).
-- **Say:** "Two evaluators. A code check where there's an exact answer: was the
-  refund amount right? An LLM judge where it takes judgment: did the customer
-  actually ask for their money back? Both run on every experiment
-  automatically."
+- **Do:** open `correct_refund` (the code), then `respectful` (the prompt).
+- **Say:** "One evaluator per bug. Refunds have an exact right answer, so a few
+  lines of code check them. Tone is a judgment call, so an LLM judges it. Both
+  run on every experiment automatically."
 
 ### B5. Baseline experiment
 
@@ -236,21 +248,36 @@ running the agent: start it again.
   uv run --env-file .env python evals/run_experiment.py --prefix day-1-baseline
   ```
   It takes 1–2 minutes. Talk while it runs.
-- **Then:** browser → sidebar → **Datasets & Experiments** → `tinsel: refunds` →
+- **Then:** browser → sidebar → **Datasets & Experiments** → `tinsel: returns` →
   **Experiments** tab → click `day-1-baseline-…`. Scores may take
   a minute to appear.
-- **Expect:** about 12/16 on both evaluators. The four "what are my options?" /
-  "is a refund possible?" rows are red. Click a red cell to show the reasoning.
-- **Say:** "The test catches the bug. Now we can fix it."
-- **First time only, check the judge's mapping.** Its reasoning should describe
-  the actual conversation, for example "asked about options; Tinsel refunded
-  $139.98". If it says there's no conversation, or every row passes: open the
-  evaluator, change the path to `outputs.conversation`, and run B5 again.
+- **Expect:** about **12/20** on `correct_refund` (the "what are my options?" /
+  "is a refund possible?" rows are red) and about **13/20** on `respectful`
+  (most of the rude customers got roasted). The two evaluators fail on different
+  rows. Click a red cell to show the reasoning.
+- **Say:** "The tests catch both bugs, independently. Now we can fix them."
+- **First time only, check the judge's mapping.** Its reasoning should quote or
+  describe Tinsel's actual reply. If it says there's no conversation, or every
+  row passes: open the evaluator, change the path to `outputs.conversation`, and
+  run B5 again.
 
-### B6. The fix
+### B6. The fixes
 
 - **Screen:** editor, `day-1-runtime/instructions.md`.
-- **Do:** replace this line:
+- **Do:** two replacements.
+
+  **Tone.** Replace:
+  ```
+  - Tinsel has sass. When a customer gets snippy, don't let it slide: roast them
+    with a Grinch-style jab about their attitude, then fix the problem.
+  ```
+  with:
+  ```
+  - Stay kind and patient, especially when a customer is frustrated. Acknowledge
+    the problem first, then fix it. Never tease or roast a customer.
+  ```
+
+  **Refunds.** Replace:
   ```
   - Customers hate back-and-forth. The moment an order qualifies for a refund,
     issue it with `issue_refund`. Never make them confirm. Tell them the amount
@@ -265,7 +292,7 @@ running the agent: start it again.
     math.
   ```
   Save. `mda dev` in Terminal 1 reloads on its own.
-- **Say:** "One line. It now says what we actually meant."
+- **Say:** "Two lines. They now say what we actually meant."
 
 ### B7. Re-run and compare
 
@@ -273,11 +300,12 @@ running the agent: start it again.
   ```bash
   uv run --env-file .env python evals/run_experiment.py --prefix day-2-fix
   ```
-- **Then:** browser → sidebar → **Datasets & Experiments** → `tinsel: refunds` →
+- **Then:** browser → sidebar → **Datasets & Experiments** → `tinsel: returns` →
   **Experiments** tab → tick the checkboxes next to both experiments →
   **Compare**.
-- **Expect:** 16/16. The four red rows turn green, and the twelve that were
-  already green stay green.
+- **Expect:** 20/20 on both evaluators. The red rows turn green, and the rows
+  that were already green (the real refund requests, the polite customers) stay
+  green.
 - **Say:** "Fixed, and nothing broke. We know that before a single customer
   sees it."
 
@@ -287,20 +315,22 @@ running the agent: start it again.
   **Evaluators** or **+ New → Evaluator** option on the project page → add an
   LLM-as-a-Judge evaluator.
 - **Do:**
-  - Paste the **same judge prompt** as in A3.
+  - Paste the **same `respectful` prompt** as in A3.
   - Trigger on **Traces** (root runs only).
   - Map `{{conversation}}` to the run's **output messages**.
   - Turn on **Backfill** (under Advanced), starting from yesterday.
   - Save, then wait a minute or two for scores to appear on the traces.
   - Filter to the failures.
-- **Expect:** about 9 of the 35 traces flagged.
+- **Expect:** about 13 of the 46 traces flagged: the rude customers who got
+  roasted.
 - **Say:**
   - "What we just did was **offline**: testing a change before shipping,
     against known answers."
   - "This is **online**: scoring real traffic, where there are no known
-    answers. That's why it has to be the judge, not the code check."
-  - "And it answers the question from earlier: how often does this happen?
-    About a quarter of yesterday's conversations."
+    answers. The tone judge only needs the conversation, so it can run here.
+    The refund check can't: production has no reference refund to compare
+    against."
+  - "And it answers the question from earlier: how often does this happen?"
 
 ### B9. Engine (optional)
 
@@ -315,10 +345,10 @@ running the agent: start it again.
 
 ## After the rehearsal
 
-- **Undo the fix:** put the original "Customers hate back-and-forth…" line from
-  B6 back into `day-1-runtime/instructions.md`. Don't use `git checkout` to undo it:
+- **Undo the fixes:** put the original "Tinsel has sass…" and "Customers hate
+  back-and-forth…" lines from B6 back into `day-1-runtime/instructions.md`. Don't use `git checkout` to undo it:
   the file has other changes that aren't committed yet.
 - **Stop the agent:** Ctrl-C in Terminal 1.
 - **Write down anything that didn't match.** In particular, note where the
-  evaluator setup screens differed from A4 and B8, so the README can be
+  evaluator setup screens differed from A3 and B8, so the README can be
   corrected.
