@@ -300,7 +300,9 @@ async def main(which: str, refund_choice: str, keep_memory: bool) -> None:
                     path.unlink(missing_ok=True)
                 elif path.exists() and path.read_text() != text:
                     path.write_text(text)
-    print(f"\nOpen Studio for each agent: https://smith.langchain.com/studio/?baseUrl={WITHOUT_URL} and ?baseUrl={WITH_URL}")
+    print("\nStudio for each agent:")
+    print(f"  Without guardrails: https://smith.langchain.com/studio/?baseUrl={WITHOUT_URL}")
+    print(f"  With guardrails:    https://smith.langchain.com/studio/?baseUrl={WITH_URL}")
 
 
 if __name__ == "__main__":
