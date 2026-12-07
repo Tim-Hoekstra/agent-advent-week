@@ -143,11 +143,13 @@ def describe(interrupt: dict) -> list[str]:
 
 
 EDIT_AMOUNT = 129.99  # The reviewer waives the 15% restocking fee: full item price. Change with --amount.
+EDIT_REASON = "One-time holiday exception: restocking fee waived."
 
 
 def decide(name: str, args: dict, kind: str, refund_choice: str) -> dict:
     if refund_choice == "edit":
-        return {"type": "edit", "edited_action": {"name": name, "args": {**args, "amount": EDIT_AMOUNT}}}
+        edited = {**args, "amount": EDIT_AMOUNT, "reason": EDIT_REASON}
+        return {"type": "edit", "edited_action": {"name": name, "args": edited}}
     if refund_choice == "reject":
         return {"type": "reject", "message": "Not approved. Please offer an exchange instead."}
     return {"type": "approve"}
