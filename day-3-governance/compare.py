@@ -27,6 +27,8 @@ import argparse
 import asyncio
 import json
 import os
+import shutil
+import textwrap
 from pathlib import Path
 from urllib.parse import quote
 
@@ -150,7 +152,15 @@ def details(show: str, messages: list[dict]) -> list[str]:
         first = next((m for m in messages if m.get("type") == "human"), None)
         return [f"Stored message: {_text(first.get('content')) if first else '(none)'}"]
     if show == "tool_results":
-        lines = [f"lookup_order returned: {_short(_text(m.get('content')))}" for m in messages if m.get("type") == "tool" and m.get("name") == "lookup_order"]
+        lines = []
+        for m in messages:
+            if m.get("type") == "tool" and m.get("name") == "lookup_order":
+                raw = _text(m.get("content"))
+                try:
+                    order = json.loads(raw)
+                    lines.append(f"lookup_order returned card: {order.get('payment_card')}  email: {order.get('email')}")
+                except (ValueError, AttributeError):
+                    lines.append(f"lookup_order returned: {_short(raw, 200)}")
         return lines or ["(lookup_order was not called)"]
     if show == "refunds":
         lines = [f"issue_refund({json.dumps(c.get('args', {}))})" for c in tool_calls(messages) if c["name"] == "issue_refund"]
@@ -244,24 +254,34 @@ async def run_one(url: str, step: dict, refund_choice: str) -> dict:
     lines += details(step["show"], messages)
     reply = next((_text(m.get("content")) for m in reversed(messages) if m.get("type") == "ai" and _text(m.get("content")).strip()), "")
     if reply:
-        lines.append(f"Tinsel: {_short(reply, 300)}")
+        lines.append(f"Tinsel: {_short(reply, 180)}")
     return {"thread_id": tid, "lines": lines, "link": studio_link(url, tid)}
 
 
-def print_side(label: str, colour: str, result: dict | Exception) -> None:
+WIDTH = min(shutil.get_terminal_size((100, 20)).columns, 110)
+THREADS: list[tuple[str, str, str]] = []  # (step, side, Studio link), listed at the end
+
+
+def say(text: str, indent: int = 4, colour: str = "") -> None:
+    pad = " " * indent
+    wrapped = textwrap.fill(text, WIDTH, initial_indent=pad, subsequent_indent=pad + "  ")
+    print(f"{colour}{wrapped}{RESET if colour else ''}")
+
+
+def print_side(label: str, colour: str, result: dict | Exception, step: str) -> None:
     print(f"  {colour}{BOLD}{label}{RESET}")
     if isinstance(result, Exception):
-        print(f"    {RED}Run failed: {type(result).__name__}: {_short(str(result), 300)}{RESET}")
+        say(f"Run failed: {type(result).__name__}: {_short(str(result), 200)}", colour=RED)
         return
     for line in result["lines"]:
-        print(f"    {line}")
-    print(f"    {DIM}Studio: {result['link']}{RESET}")
+        say(line)
+    THREADS.append((step, label.split(" (")[0], result["link"]))
 
 
 async def run_steps(steps: list[dict], refund_choice: str) -> None:
     for i, step in enumerate(steps, 1):
         print(f"\n{BOLD}{i}. {step['title']}{RESET}")
-        print(f"  {DIM}Prompt: {step['prompt']}{RESET}")
+        say(f"Prompt: {step['prompt']}", indent=2, colour=DIM)
         originals = {p: p.read_text() for p in INSTRUCTIONS} if step.get("inject") else {}
         try:
             for path, text in originals.items():
@@ -277,9 +297,9 @@ async def run_steps(steps: list[dict], refund_choice: str) -> None:
         finally:
             for path, text in originals.items():
                 path.write_text(text)
-        print_side("Without guardrails (day-2-improvement)", RED, without)
-        print_side("With guardrails (day-3-governance)", GREEN, with_)
-        print(f"  {YELLOW}Look for: {step['look_for']}{RESET}")
+        print_side("Without guardrails (day-2-improvement)", RED, without, f"{i}")
+        print_side("With guardrails (day-3-governance)", GREEN, with_, f"{i}")
+        say(f"Look for: {step['look_for']}", indent=2, colour=YELLOW)
 
 
 async def main(which: str, refund_choice: str, keep_memory: bool) -> None:
@@ -299,6 +319,10 @@ async def main(which: str, refund_choice: str, keep_memory: bool) -> None:
                     path.unlink(missing_ok=True)
                 elif path.exists() and path.read_text() != text:
                     path.write_text(text)
+    if THREADS:
+        print(f"\n{BOLD}Studio threads{RESET}")
+        for step, side, link in THREADS:
+            print(f"  {step}. {side}: {DIM}{link}{RESET}")
     print("\nStudio for each agent:")
     print(f"  Without guardrails: https://smith.langchain.com/studio/?baseUrl={WITHOUT_URL}")
     print(f"  With guardrails:    https://smith.langchain.com/studio/?baseUrl={WITH_URL}")
