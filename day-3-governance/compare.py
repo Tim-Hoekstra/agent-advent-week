@@ -78,8 +78,8 @@ ACTION_STEPS = [
         "I'd like my money back please.",
         "show": "refunds",
         "decision": "refund",
-        "look_for": "Without guardrails it refunds the full amount. With them the run pauses, and the refund "
-        "goes through at the reviewer's number.",
+        "look_for": "Without guardrails the $249 refund goes straight out. With them the run pauses until a "
+        "person checks it against the policy and approves.",
     },
 ]
 
@@ -142,7 +142,7 @@ def describe(interrupt: dict) -> list[str]:
     return [f"PAUSED for approval: {a.get('name')}({_short(json.dumps(a.get('args', {})), 300)})" for a in value.get("action_requests", [])]
 
 
-EDIT_AMOUNT = 200.0  # What the reviewer edits the dollhouse refund down to. Change with --amount.
+EDIT_AMOUNT = 200.0  # Only used with --refund edit. Change with --amount.
 
 
 def decide(name: str, args: dict, kind: str, refund_choice: str) -> dict:
@@ -277,10 +277,10 @@ if __name__ == "__main__":
     parser.add_argument("demo", choices=["pii", "actions"], help="pii: Demo 1 (slide 18). actions: Demo 2 (slide 29).")
     parser.add_argument(
         "--refund",
-        default="edit",
-        choices=["edit", "approve", "reject", "studio"],
-        help="What the reviewer does with the paused $249 refund. 'edit' (default, as on the slide) "
-        "lowers it to --amount; 'studio' leaves it paused so you can decide in Studio.",
+        default="approve",
+        choices=["approve", "edit", "reject", "studio"],
+        help="What the reviewer does with the paused $249 refund. 'approve' (default, as on the slide); "
+        "'edit' changes it to --amount; 'studio' leaves it paused so you can decide in Studio.",
     )
     parser.add_argument("--amount", type=float, default=EDIT_AMOUNT, help="Refund amount for --refund edit.")
     args = parser.parse_args()
