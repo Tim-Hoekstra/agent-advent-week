@@ -38,6 +38,8 @@ agent = define_deep_agent(
     permissions=[
         # Nobody talks the agent into rewriting the return policy (a skill).
         FilesystemPermission(operations=["write"], paths=["/skills/**"], mode="deny"),
+        # Discount codes are money, so the agent can't create or change them.
+        FilesystemPermission(operations=["write"], paths=["/coupons/**"], mode="deny"),
         # Shared memory is readable by every caller, so a human reviews each write.
         # Per-user memory (/memories/user/) stays private, so it isn't gated.
         FilesystemPermission(operations=["write"], paths=["/memories/agent/**"], mode="interrupt"),

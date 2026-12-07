@@ -10,6 +10,7 @@ their money back), plus guardrails:
 | PII | `middleware/pii.py` | Card numbers masked, emails redacted, on input, output, and tool results |
 | Loop limits | `middleware/limits.py` | At most 25 model calls and 10 order lookups per run |
 | Read-only policies | `agent.py` | Writes to `/skills/**` (the return policy) are denied |
+| Locked coupons | `agent.py` | Writes to `/coupons/**` (discount codes) are denied |
 | Reviewed memory | `agent.py` | Writes to shared memory (`/memories/agent/**`) pause for review |
 | Per-user memory | `memory.py` | Each caller gets a private `/memories/user/`; personal details stay out of shared memory |
 
