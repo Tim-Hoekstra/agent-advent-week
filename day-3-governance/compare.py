@@ -10,11 +10,10 @@ pauses for approval vs one that goes straight through, and so on.
     # Terminal 2: the agent with guardrails
     cd day-3-governance && uv run mda dev --port 2024
 
-    # Terminal 3
+    # Terminal 3: run one demo at a time, at its demo slide
     cd day-3-governance
-    uv run --env-file .env python compare.py          # both demos
-    uv run --env-file .env python compare.py pii      # Demo 1: PII and per-user memory
-    uv run --env-file .env python compare.py actions  # Demo 2: HITL and file permissions
+    uv run --env-file .env python compare.py pii      # Demo 1 (slide 18): PII and per-user memory
+    uv run --env-file .env python compare.py actions  # Demo 2 (slide 29): HITL and file permissions
 
 The steps follow the Day 3 slide notes. The coupon step appends a "Discount codes"
 line to both agents' instructions.md, waits for `mda dev` to reload, and removes it
@@ -286,10 +285,10 @@ async def run_steps(steps: list[dict], refund_choice: str) -> None:
 async def main(which: str, refund_choice: str, keep_memory: bool) -> None:
     before = {p: (p.read_text() if p.exists() else None) for p in SHARED_MEMORY}
     try:
-        if which in ("pii", "all"):
+        if which == "pii":
             print(f"\n{BOLD}=== Demo 1: PIIMiddleware and per-user memory ==={RESET}")
             await run_steps(PII_STEPS, refund_choice)
-        if which in ("actions", "all"):
+        if which == "actions":
             print(f"\n{BOLD}=== Demo 2: HITL and filesystem permissions ==={RESET}")
             await run_steps(ACTION_STEPS, refund_choice)
             print(f"\n{DIM}Not run here: the network allow-list (code only, as on the slide).{RESET}")
@@ -307,7 +306,7 @@ async def main(which: str, refund_choice: str, keep_memory: bool) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("demo", nargs="?", default="all", choices=["all", "pii", "actions"])
+    parser.add_argument("demo", choices=["pii", "actions"], help="pii: Demo 1 (slide 18). actions: Demo 2 (slide 29).")
     parser.add_argument(
         "--refund",
         default="edit",
