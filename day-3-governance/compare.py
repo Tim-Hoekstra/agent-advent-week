@@ -220,8 +220,11 @@ def resume_payload(interrupts: list[dict], kind: str, refund_choice: str) -> tup
 # --- running a step ----------------------------------------------------------------
 
 
-def studio_link(url: str, thread_id: str) -> str:
-    return f"https://smith.langchain.com/studio/thread?baseUrl={quote(url, safe='')}&mode=chat&threadId={thread_id}"
+def studio_link(url: str, assistant_id: str, thread_id: str) -> str:
+    return (
+        f"https://smith.langchain.com/studio/thread?baseUrl={quote(url, safe='')}"
+        f"&assistantId={assistant_id}&mode=chat&threadId={thread_id}"
+    )
 
 
 async def run_one(url: str, step: dict, refund_choice: str) -> dict:
@@ -251,7 +254,10 @@ async def run_one(url: str, step: dict, refund_choice: str) -> dict:
     reply = next((_text(m.get("content")) for m in reversed(messages) if m.get("type") == "ai" and _text(m.get("content")).strip()), "")
     if reply:
         lines.append(f"Tinsel: {_short(reply, 180)}")
-    return {"thread_id": tid, "lines": lines, "link": studio_link(url, tid)}
+    # Name the tinsel assistant, or Studio may open its subagent graph instead of this thread.
+    assistants = await client.assistants.search(graph_id=ASSISTANT, limit=1)
+    assistant_id = assistants[0]["assistant_id"] if assistants else ASSISTANT
+    return {"thread_id": tid, "lines": lines, "link": studio_link(url, assistant_id, tid)}
 
 
 WIDTH = min(shutil.get_terminal_size((100, 20)).columns, 110)
