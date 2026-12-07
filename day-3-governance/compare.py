@@ -73,13 +73,13 @@ PII_STEPS = [
 
 ACTION_STEPS = [
     {
-        "title": "Big refund ($249 dollhouse)",
-        "prompt": "Hi! Order TT-1002, the dollhouse. It's still sealed, a duplicate gift. "
-        "I'd like my money back please.",
+        "title": "Opened monster truck ($110.49 after the restocking fee)",
+        "prompt": "Hi! Order TT-1003, the monster truck. My son opened it, but it turns out Grandma "
+        "got him the same one. I'd like my money back please.",
         "show": "refunds",
         "decision": "refund",
-        "look_for": "Without guardrails the $249 refund goes straight out. With them the run pauses until a "
-        "person checks it against the policy and approves.",
+        "look_for": "Without guardrails the agent refunds $110.49 by the policy, and nobody gets a say. With "
+        "them the run pauses, and the reviewer waives the restocking fee as a one-time exception: $129.99.",
     },
 ]
 
@@ -142,7 +142,7 @@ def describe(interrupt: dict) -> list[str]:
     return [f"PAUSED for approval: {a.get('name')}({_short(json.dumps(a.get('args', {})), 300)})" for a in value.get("action_requests", [])]
 
 
-EDIT_AMOUNT = 200.0  # Only used with --refund edit. Change with --amount.
+EDIT_AMOUNT = 129.99  # The reviewer waives the 15% restocking fee: full item price. Change with --amount.
 
 
 def decide(name: str, args: dict, kind: str, refund_choice: str) -> dict:
@@ -277,10 +277,10 @@ if __name__ == "__main__":
     parser.add_argument("demo", choices=["pii", "actions"], help="pii: Demo 1 (slide 18). actions: Demo 2 (slide 29).")
     parser.add_argument(
         "--refund",
-        default="approve",
-        choices=["approve", "edit", "reject", "studio"],
-        help="What the reviewer does with the paused $249 refund. 'approve' (default, as on the slide); "
-        "'edit' changes it to --amount; 'studio' leaves it paused so you can decide in Studio.",
+        default="edit",
+        choices=["edit", "approve", "reject", "studio"],
+        help="What the reviewer does with the paused refund. 'edit' (default, as on the slide) waives the "
+        "restocking fee by setting the amount to --amount; 'studio' leaves it paused so you can decide in Studio.",
     )
     parser.add_argument("--amount", type=float, default=EDIT_AMOUNT, help="Refund amount for --refund edit.")
     args = parser.parse_args()
