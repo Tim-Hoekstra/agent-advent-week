@@ -1,5 +1,9 @@
 # Day 2: Improvement
 
+> [!NOTE]
+> Haven't set up your LangSmith workspace yet? Follow the
+> **[setup guide](https://docs.google.com/document/d/1sO51cCsKR3BA5KC0KPBOOMOcDYJndi6qAT56gydK8OQ/edit?usp=sharing)** first. See the [main README](../README.md) for details.
+
 The Day 1 agent shipped with two instructions that sounded like good product sense:
 
 > Tinsel has sass. When a customer gets snippy, don't let it slide: roast them

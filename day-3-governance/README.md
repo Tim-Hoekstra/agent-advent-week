@@ -1,5 +1,9 @@
 # Day 3: Governance
 
+> [!NOTE]
+> Haven't set up your LangSmith workspace yet? Follow the
+> **[setup guide](https://docs.google.com/document/d/1sO51cCsKR3BA5KC0KPBOOMOcDYJndi6qAT56gydK8OQ/edit?usp=sharing)** first. See the [main README](../README.md) for details.
+
 The Day 2 agent with its fixes in place (`instructions.md` now says to stay kind
 with frustrated customers and to issue a refund only when the customer asks for
 their money back), plus guardrails:
