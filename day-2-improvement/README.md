@@ -63,8 +63,16 @@ One evaluator per bug:
 | `respectful` | Roasting customers | LLM-as-judge | Tone takes judgment; no exact answer to compare against |
 
 The evaluators live in LangSmith, not in code. Run every command from
-`day-2-improvement/`. The step-by-step presenter guide, including evaluator
-setup, is in [`documentation/day-2-rehearsal.md`](../documentation/day-2-rehearsal.md).
+`day-2-improvement/`.
+
+To walk through it yourself, open
+[`day_2_evals.ipynb`](day_2_evals.ipynb). It uploads the
+traces and the dataset, builds both evaluators in code, runs the baseline and the
+fix, and then shows how to create the evaluators in the LangSmith UI:
+
+```bash
+uv run --with jupyter jupyter lab
+```
 
 ## Run of show
 
