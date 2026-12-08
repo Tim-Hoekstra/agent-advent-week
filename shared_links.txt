@@ -1,0 +1,3 @@
+https://www.youtube.com/watch?v=iMHmJ11AUNA
+https://docs.langchain.com/langsmith/python/managed-deep-agents-overview
+https://academy.langchain.com/courses/managed-agents
